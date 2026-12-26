@@ -74,6 +74,7 @@ struct AppSettings {
     bool launchAtStartup = false;
     bool closeToTray = true;
     bool showNotifications = true;
+    bool deferBackgroundLogin = false;
     bool trayHintShown = false;
     bool reconnectOnLaunch = false;
     // A sign-in finished on this machine, so the portal's SSO cookies may let

@@ -124,6 +124,7 @@ void to_json(nlohmann::json& j, const AppSettings& v) {
     j = {{"launchAtStartup", v.launchAtStartup},
          {"closeToTray", v.closeToTray},
          {"showNotifications", v.showNotifications},
+         {"deferBackgroundLogin", v.deferBackgroundLogin},
          {"trayHintShown", v.trayHintShown},
          {"reconnectOnLaunch", v.reconnectOnLaunch},
          {"webLoginCompleted", v.webLoginCompleted},
@@ -135,6 +136,7 @@ void from_json(const nlohmann::json& j, AppSettings& v) {
     v.launchAtStartup = j.value("launchAtStartup", d.launchAtStartup);
     v.closeToTray = j.value("closeToTray", d.closeToTray);
     v.showNotifications = j.value("showNotifications", d.showNotifications);
+    v.deferBackgroundLogin = j.value("deferBackgroundLogin", d.deferBackgroundLogin);
     v.trayHintShown = j.value("trayHintShown", d.trayHintShown);
     v.reconnectOnLaunch = j.value("reconnectOnLaunch", d.reconnectOnLaunch);
     v.webLoginCompleted = j.value("webLoginCompleted", d.webLoginCompleted);

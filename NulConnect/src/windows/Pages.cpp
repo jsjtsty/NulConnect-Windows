@@ -559,6 +559,9 @@ public:
         notify_ = AddCard(Icon::Info, Tr(L"Show notifications"), Tr(L"Notify when the connection is established, lost or restored."))
                       ->SetTrailing(std::make_unique<ToggleSwitch>());
         notify_->onChange = [this](bool on) { model_.UpdateSettings([on](AppSettings& s) { s.showNotifications = on; }); };
+        deferLogin_ = AddCard(Icon::Window, Tr(L"Defer Background Sign-In"))
+                          ->SetTrailing(std::make_unique<ToggleSwitch>());
+        deferLogin_->onChange = [this](bool on) { model_.UpdateSettings([on](AppSettings& s) { s.deferBackgroundLogin = on; }); };
         autoConnect_ = AddCard(Icon::Plug, Tr(L"Connect Automatically on Launch"),
                                Tr(L"Connect in the selected mode when NulConnect starts and a saved session exists."))
                            ->SetTrailing(std::make_unique<ToggleSwitch>());
@@ -603,6 +606,7 @@ public:
         startup_->SetOn(settings.launchAtStartup);
         tray_->SetOn(settings.closeToTray);
         notify_->SetOn(settings.showNotifications);
+        deferLogin_->SetOn(settings.deferBackgroundLogin);
         autoConnect_->SetOn(settings.reconnectOnLaunch);
         logging_->SetOn(settings.verboseLogging);
     }
@@ -611,6 +615,7 @@ private:
     ToggleSwitch* startup_;
     ToggleSwitch* tray_;
     ToggleSwitch* notify_;
+    ToggleSwitch* deferLogin_;
     ToggleSwitch* autoConnect_;
     ToggleSwitch* logging_;
 };

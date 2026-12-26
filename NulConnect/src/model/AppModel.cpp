@@ -332,11 +332,16 @@ void AppModel::UpdateSettings(const std::function<void(AppSettings&)>& update) {
     update(copy);
     if (copy == settings_) return;
     bool startupChanged = copy.launchAtStartup != settings_.launchAtStartup;
+    bool deferralDisabled = settings_.deferBackgroundLogin && !copy.deferBackgroundLogin;
     bool loggingChanged = copy.verboseLogging != settings_.verboseLogging;
     settings_ = copy;
     SaveSettings();
     if (startupChanged) ApplyLaunchAtStartup();
     if (loggingChanged) ApplyDiagnosticLogging();
+    if (deferralDisabled && loginState_.kind == LoginState::Kind::Presenting && webLoginHidden_) {
+        if (webLoginDeferred_) PresentDeferredWebLogin();
+        else PresentWebLogin();
+    }
     Changed();
 }
 
@@ -1231,7 +1236,6 @@ void AppModel::StartWebLogin(std::optional<atr::AuthMethod> method, bool allowSi
         std::optional<WebLoginSession> session;
     };
     SessionVault vault;
-    bool silent = allowSilent && settings_.webLoginCompleted;
     RunAsync<Result>(
         authQueue_, loginTask_,
         [engine = authEngine_, config, method, serverHost, profile, vault] {
@@ -1266,7 +1270,7 @@ void AppModel::StartWebLogin(std::optional<atr::AuthMethod> method, bool allowSi
             result.session = engine->ResolveWebLoginSession(*target, deviceId);
             return result;
         },
-        [this, silent](Result result) {
+        [this, allowSilent](Result result) {
             availableLoginMethods_ = result.methods;
             if (!result.session) {
                 std::wstring message = Tr(L"No supported WebView sign-in method found");
@@ -1275,6 +1279,8 @@ void AppModel::StartWebLogin(std::optional<atr::AuthMethod> method, bool allowSi
                 SetBanner(BannerSeverity::Error, message);
                 return;
             }
+            // Preferences may have changed while resolving the login session.
+            const bool silent = allowSilent && settings_.webLoginCompleted && settings_.deferBackgroundLogin;
             webLoginSession_ = result.session;
             webLoginHidden_ = silent;
             webLoginDeferred_ = false;
@@ -1305,7 +1311,7 @@ void AppModel::PresentWebLogin() {
         foreground = processId == GetCurrentProcessId();
     }
     bool userWaiting = foreground || (lastUserActionAt_ && MonotonicSeconds() - *lastUserActionAt_ < 60) ||
-                       !settings_.showNotifications;
+                       !settings_.showNotifications || !settings_.deferBackgroundLogin;
     if (userWaiting) {
         webLoginHidden_ = false;
         SetBanner(BannerSeverity::Info, TrFormat(L"Opened %1$@", {webLoginSession_->title}));

@@ -114,8 +114,8 @@ public:
     void SetSystemProxyMode(SystemProxyMode mode);
 
     void RefreshLoginMethods();
-    // With `allowSilent`, a sign-in that already succeeded once first runs
-    // without a window and is shown only when the page waits for the user.
+    // Only returning users who opted into background sign-in can start silently
+    // when the caller allows it.
     void StartWebLogin(std::optional<atr::AuthMethod> method = std::nullopt, bool allowSilent = false);
     // True while the sign-in runs without a window (silent, or waiting to be
     // shown after the user returns).
