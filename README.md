@@ -27,7 +27,8 @@ The binaries are not code-signed, so Windows SmartScreen may show a warning the 
 - Local proxy mode with optional Windows system-proxy integration, either for all traffic or through a PAC script that sends only intranet resources to the proxy
 - VPN/TUN mode for system-wide traffic routing, based on Wintun, per-domain DNS through NRPT, and fake-IP DNS so domain-based resources work
 - IPv4 tunnelling only; IPv6 packets are dropped rather than tunnelled
-- Silent re-login when the portal's single sign-on can finish without input, connect on launch, and cleanup of VPN state left by a crashed session
+- Connect on launch and clean up VPN state left by a crashed session
+- Optional silent re-login via SSO. **General → Defer Background Sign-In** is off by default. Turn it off during a hidden sign-in to show the current window immediately.
 - Notification-area icon with a quick-access flyout
 - Diagnostic logging switch, and one-click export of the logs as a zip file
 - Installer and portable builds
@@ -52,7 +53,7 @@ powershell -ExecutionPolicy Bypass -File tools\update-dependencies.ps1
 msbuild NulConnect.slnx /p:Configuration=Release /p:Platform=x64
 ```
 
-You can also open `NulConnect.slnx` in Visual Studio. The first build downloads any missing dependencies automatically. The output, including `reatrust.dll`, `nulconnect-helper.exe` and `wintun.dll`, is placed in `build\x64\<Configuration>\`.
+You can also open `NulConnect.slnx` in Visual Studio. Each build checks local dependency versions and downloads missing or mismatched packages. The output, including `reatrust.dll`, `nulconnect-helper.exe` and `wintun.dll`, is placed in `build\x64\<Configuration>\`.
 
 Both the app and the Rust components link the C runtime statically, so the Visual C++ Redistributable is not required.
 
@@ -70,19 +71,19 @@ The prebuilt dependencies are stored under `lib\`, which is ignored by Git. `too
 
 | Dependency | Version | Source |
 |---|---|---|
-| [libreatrust](https://github.com/jsjtsty/libreatrust) | v0.3.5 | GitHub Releases |
-| [nulconnect-helper](https://github.com/jsjtsty/nulconnect-helper) | v0.3.3 | GitHub Releases |
+| [libreatrust](https://github.com/jsjtsty/libreatrust) | v0.3.6 | GitHub Releases |
+| [nulconnect-helper](https://github.com/jsjtsty/nulconnect-helper) | v0.3.4 | GitHub Releases |
 | [Wintun](https://www.wintun.net/) | 0.14.1 | wintun.net (SHA-256 pinned) |
 | [WebView2 SDK](https://www.nuget.org/packages/Microsoft.Web.WebView2) | 1.0.4191.47 | NuGet (SHA-256 pinned) |
 | [nlohmann/json](https://github.com/nlohmann/json) | v3.12.0 | GitHub Releases (SHA-256 pinned) |
 
-To test another compatible release of the Rust components:
+To download the pinned Rust components manually:
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File tools\update-dependencies.ps1 -LibreatrustVersion v0.3.5 -HelperVersion v0.3.3
+powershell -ExecutionPolicy Bypass -File tools\update-dependencies.ps1 -LibreatrustVersion v0.3.6 -HelperVersion v0.3.4
 ```
 
-The `LIBREATRUST_VERSION` and `NULCONNECT_HELPER_VERSION` environment variables work too. Pass `-Force` to download again.
+Script arguments apply to that invocation only. To build with other compatible versions, set `LIBREATRUST_VERSION` and `NULCONNECT_HELPER_VERSION` in the build environment. Pass `-Force` to download again.
 
 ## Repository layout
 

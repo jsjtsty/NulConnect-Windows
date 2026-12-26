@@ -27,7 +27,8 @@ NulConnect for Windows 是 **深信服 aTrust**（零信任接入服务）的第
 - 本地代理模式，可选自动设置 Windows 系统代理：可代理全部流量，也可通过 PAC 脚本只把内网资源交给代理
 - VPN/TUN 模式，全局接管流量：基于 Wintun，通过 NRPT 实现按域名的 DNS，并用 fake-IP DNS 支持按域名匹配的资源
 - 仅隧道传输 IPv4，IPv6 数据包会被丢弃而不是走隧道
-- 服务端单点登录无需输入即可完成时的静默重新登录、启动时自动连接，以及清理上次异常退出遗留的 VPN 状态
+- 启动时自动连接，以及清理上次异常退出遗留的 VPN 状态
+- 在**常规 → 延后显示后台登录窗口**中启用单点登录（SSO）静默重登录。此选项默认关闭，登录窗口隐藏时关闭该选项会立即显示当前窗口。
 - 通知区域图标和快捷浮窗
 - 诊断日志开关，可一键把日志导出为 zip
 - 提供安装包和免安装版
@@ -52,7 +53,7 @@ powershell -ExecutionPolicy Bypass -File tools\update-dependencies.ps1
 msbuild NulConnect.slnx /p:Configuration=Release /p:Platform=x64
 ```
 
-也可以在 Visual Studio 中打开 `NulConnect.slnx`，首次构建会自动下载缺失的依赖。输出（包括 `reatrust.dll`、`nulconnect-helper.exe` 和 `wintun.dll`）位于 `build\x64\<配置>\`。
+也可以在 Visual Studio 中打开 `NulConnect.slnx`，每次构建都会检查本地依赖版本，自动下载缺失或版本不匹配的依赖。输出（包括 `reatrust.dll`、`nulconnect-helper.exe` 和 `wintun.dll`）位于 `build\x64\<配置>\`。
 
 应用和 Rust 组件都静态链接 C 运行库，因此不需要安装 Visual C++ Redistributable。
 
@@ -70,19 +71,19 @@ powershell -ExecutionPolicy Bypass -File tools\package.ps1
 
 | 依赖 | 版本 | 来源 |
 |---|---|---|
-| [libreatrust](https://github.com/jsjtsty/libreatrust) | v0.3.5 | GitHub Releases |
-| [nulconnect-helper](https://github.com/jsjtsty/nulconnect-helper) | v0.3.3 | GitHub Releases |
+| [libreatrust](https://github.com/jsjtsty/libreatrust) | v0.3.6 | GitHub Releases |
+| [nulconnect-helper](https://github.com/jsjtsty/nulconnect-helper) | v0.3.4 | GitHub Releases |
 | [Wintun](https://www.wintun.net/) | 0.14.1 | wintun.net（固定 SHA-256） |
 | [WebView2 SDK](https://www.nuget.org/packages/Microsoft.Web.WebView2) | 1.0.4191.47 | NuGet（固定 SHA-256） |
 | [nlohmann/json](https://github.com/nlohmann/json) | v3.12.0 | GitHub Releases（固定 SHA-256） |
 
-测试其他兼容版本的 Rust 组件：
+手动下载指定版本的 Rust 组件：
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File tools\update-dependencies.ps1 -LibreatrustVersion v0.3.5 -HelperVersion v0.3.3
+powershell -ExecutionPolicy Bypass -File tools\update-dependencies.ps1 -LibreatrustVersion v0.3.6 -HelperVersion v0.3.4
 ```
 
-也可以用环境变量 `LIBREATRUST_VERSION` 和 `NULCONNECT_HELPER_VERSION`。加 `-Force` 会重新下载。
+脚本参数仅对本次调用生效。如需使用其他兼容版本构建，请在构建环境中设置 `LIBREATRUST_VERSION` 和 `NULCONNECT_HELPER_VERSION`。加 `-Force` 会重新下载。
 
 ## 仓库结构
 
