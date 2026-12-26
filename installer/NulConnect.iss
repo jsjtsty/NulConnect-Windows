@@ -1,6 +1,6 @@
 ; Inno Setup script for NulConnect. Build with tools\package.ps1, which passes
 ; the version and the folder that holds the Release build:
-;   ISCC /DAppVersion=0.1.0 /DSourceDir=..\build\x64\Release installer\NulConnect.iss
+;   ISCC /DAppVersion=0.2.0 /DSourceDir=..\build\x64\Release installer\NulConnect.iss
 
 #ifndef AppVersion
   #define AppVersion "0.0.0"
