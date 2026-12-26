@@ -70,12 +70,6 @@
     <ResourceCompile>
       <AdditionalIncludeDirectories>$(ProjectDir)src;$(ProjectDir)res;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ResourceCompile>
-    <PostBuildEvent>
-      <Command>xcopy /y /d "$(NcLibDir)libreatrust-windows-x86_64\reatrust.dll" "$(OutDir)" &gt;nul
-xcopy /y /d "$(NcLibDir)nulconnect-helper-windows-x86_64\nulconnect-helper.exe" "$(OutDir)" &gt;nul
-xcopy /y /d "$(NcLibDir)wintun\bin\amd64\wintun.dll" "$(OutDir)" &gt;nul</Command>
-      <Message>Copying runtime dependencies</Message>
-    </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)'=='Debug'">
     <ClCompile>
@@ -126,10 +120,17 @@ xcopy /y /d "$(NcLibDir)wintun\bin\amd64\wintun.dll" "$(OutDir)" &gt;nul</Comman
     <None Include="res\strings-windows.json" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
-  <!-- lib\ is not committed: fetch the prebuilt dependencies on the first build. -->
-  <Target Name="NcFetchDependencies" BeforeTargets="PrepareForBuild"
-          Condition="!Exists('$(NcLibDir)libreatrust-windows-x86_64\.version') Or !Exists('$(NcLibDir)nulconnect-helper-windows-x86_64\.version') Or !Exists('$(NcLibDir)wintun\.version') Or !Exists('$(NcLibDir)webview2\.version') Or !Exists('$(NcLibDir)nlohmann\.version')">
-    <Message Importance="high" Text="Downloading dependencies into $(NcLibDir)" />
+  <!-- The script checks local version stamps and downloads only missing or outdated packages. -->
+  <Target Name="NcFetchDependencies" BeforeTargets="PrepareForBuild">
+    <Message Importance="normal" Text="Checking dependencies in $(NcLibDir)" />
     <Exec Command="powershell -NoProfile -ExecutionPolicy Bypass -File &quot;$(SolutionDir)tools\update-dependencies.ps1&quot;" />
+  </Target>
+  <Target Name="NcCopyRuntimeDependencies" AfterTargets="Build">
+    <ItemGroup>
+      <NcRuntime Include="$(NcLibDir)libreatrust-windows-x86_64\reatrust.dll" />
+      <NcRuntime Include="$(NcLibDir)nulconnect-helper-windows-x86_64\nulconnect-helper.exe" />
+      <NcRuntime Include="$(NcLibDir)wintun\bin\amd64\wintun.dll" />
+    </ItemGroup>
+    <Copy SourceFiles="@(NcRuntime)" DestinationFolder="$(OutDir)" SkipUnchangedFiles="true" />
   </Target>
 </Project>
